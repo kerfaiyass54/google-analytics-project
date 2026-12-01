@@ -107,7 +107,13 @@
               </span>
 
               <span class="user-role">
-                @if (authService.isAdmin()) {
+                  <li>
+                <a class="dropdown-item" routerLink="/profile" fragment="session-history">
+                  <i class="bi bi-clock-history"></i>
+                  <span> Session history </span>
+                </a>
+              </li>
+            @if (authService.isAdmin()) {
                   Administrator
                 } @else {
                   Analyst
@@ -150,18 +156,6 @@
               </a>
             </li>
             @if (authService.isAdmin()) {
-              <li>
-                <a class="dropdown-item" routerLink="/profile" fragment="session-history">
-                  <i class="bi bi-clock-history"></i>
-                  <span> Session history </span>
-                </a>
-              </li>
-              <li>
-                <a class="dropdown-item" routerLink="/profile" fragment="session-history">
-                  <i class="bi bi-clock-history"></i>
-                  <span> Session history </span>
-                </a>
-              </li>
               <li>
                 <a class="dropdown-item" routerLink="/admin/sessions">
                   <i class="bi bi-graph-up-arrow"></i>
