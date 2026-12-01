@@ -13,6 +13,8 @@ from config import get_settings
 
 from elastic.client import check_connection
 from elastic.indices import initialize_indexes
+from cache.redis_cache import check_redis_connection
+from services.application_event_consumer import ApplicationEventConsumer
 
 
 # ============================================================
@@ -53,7 +55,15 @@ async def lifespan(app: FastAPI):
 
     initialize_indexes()
 
-    yield
+    # Redis is an optimization: the API remains usable if Redis is offline.
+    check_redis_connection()
+    event_consumer = ApplicationEventConsumer()
+    event_consumer.start()
+
+    try:
+        yield
+    finally:
+        event_consumer.stop()
 
 
 # ============================================================
