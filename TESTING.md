@@ -73,7 +73,7 @@ npm test -- --watch=false
 
 ## Current coverage focus
 
-- Analytics Data Management: CSV row cleaning and validation.
+- Analytics Data Management: CSV row cleaning, owner assignment, duplicate rejection, and creation-event publishing.
 - Identity Management: profile synchronization, email verification behavior, password-reset delegation, and session summaries.
 - EDA: dataframe normalization, empty datasets, invalid categories, and free/paid aggregation.
 - Prediction: install bucket boundaries and rating validation.
