@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import {
   PredictionService,
   AppFeatures,
+  PredictionRecord,
 } from '../../core/services/prediction.service';
 
 @Component({
