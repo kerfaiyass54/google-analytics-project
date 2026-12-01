@@ -281,8 +281,11 @@
               @if (getAnalysisDataEntries().length > 0) {
                 @for (entry of getAnalysisDataEntries(); track trackEntry($index, entry)) {
                   <article class="data-card">
-                    <span class="data-label">{{ entry.key }}</span>
-                    <strong class="data-value">{{ entry.value }}</strong>
+                    <span class="data-icon" aria-hidden="true"><i [class]="entry.icon"></i></span>
+                    <div class="data-card-copy">
+                      <span class="data-label">{{ entry.key }}</span>
+                      <strong class="data-value">{{ entry.value }}</strong>
+                    </div>
                   </article>
                 }
               } @else {
