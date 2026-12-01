@@ -75,7 +75,7 @@ export class ReviewsCategory implements AfterViewInit, OnChanges {
         datasets: [
           {
             label: 'Total Reviews',
-            backgroundColor: ['#0f766e', '#0d9488', '#14b8a6', '#06b6d4', '#0284c7', '#2563eb', '#4f46e5', '#7c3aed'],
+            backgroundColor: categories.map((_, index) => ['#0f766e', '#0d9488', '#14b8a6', '#06b6d4', '#0284c7', '#2563eb', '#4f46e5', '#7c3aed'][index % 8]),
             borderColor: '#ffffff',
             borderWidth: 1,
             data: categories.map((category) => category.totalReviews),
