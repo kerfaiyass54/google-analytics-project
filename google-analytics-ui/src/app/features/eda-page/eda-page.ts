@@ -16,6 +16,8 @@ import { ChartDataset } from '../../shared/models/chart.model';
  * ============================================================
  */
 
+type EdaSectionKey = 'ratings' | 'freePaid' | 'installs' | 'reviews';
+
 interface RatingCategory {
   category: string;
   app_count: number;
@@ -197,28 +199,48 @@ export class EdaPage implements OnInit {
    * ============================================================
    */
 
-  readonly sidebarItems: SidebarItem[] = [
-    {
-      id: 'eda-ratings',
-      name: 'Ratings',
-      icon: 'bi bi-star',
-    },
-    {
-      id: 'eda-free-paid',
-      name: 'Free vs Paid',
-      icon: 'bi bi-pie-chart',
-    },
-    {
-      id: 'eda-installs',
-      name: 'Installations',
-      icon: 'bi bi-download',
-    },
-    {
-      id: 'eda-reviews',
-      name: 'Reviews',
-      icon: 'bi bi-chat-left-text',
-    },
+  readonly sectionOptions: Array<{ key: EdaSectionKey; title: string; description: string; icon: string }> = [
+    { key: 'ratings', title: 'Ratings by Category', description: 'Rating averages and category comparisons', icon: 'bi bi-star-fill' },
+    { key: 'freePaid', title: 'Free vs Paid', description: 'Monetization and pricing comparisons', icon: 'bi bi-pie-chart-fill' },
+    { key: 'installs', title: 'Install Distribution', description: 'Install ranges and popular applications', icon: 'bi bi-download' },
+    { key: 'reviews', title: 'Review Counts', description: 'Review volume and engagement metrics', icon: 'bi bi-chat-square-text-fill' },
   ];
+
+  readonly sectionVisibility = signal<Record<EdaSectionKey, boolean>>({
+    ratings: true,
+    freePaid: true,
+    installs: true,
+    reviews: true,
+  });
+
+  private readonly allSidebarItems: Array<SidebarItem & { section: EdaSectionKey }> = [
+    { id: 'eda-ratings', name: 'Ratings', icon: 'bi bi-star', section: 'ratings' },
+    { id: 'eda-free-paid', name: 'Free vs Paid', icon: 'bi bi-pie-chart', section: 'freePaid' },
+    { id: 'eda-installs', name: 'Installations', icon: 'bi bi-download', section: 'installs' },
+    { id: 'eda-reviews', name: 'Reviews', icon: 'bi bi-chat-left-text', section: 'reviews' },
+  ];
+
+  get sidebarItems(): SidebarItem[] {
+    return this.allSidebarItems
+      .filter((item) => this.isSectionVisible(item.section))
+      .map((item) => ({ id: item.id, name: item.name, icon: item.icon }));
+  }
+
+  isSectionVisible(section: EdaSectionKey): boolean {
+    return this.sectionVisibility()[section];
+  }
+
+  setSectionVisibility(section: EdaSectionKey, visible: boolean): void {
+    this.sectionVisibility.update((current) => ({ ...current, [section]: visible }));
+  }
+
+  showAllSections(): void {
+    this.sectionVisibility.set({ ratings: true, freePaid: true, installs: true, reviews: true });
+  }
+
+  get visibleSectionCount(): number {
+    return Object.values(this.sectionVisibility()).filter(Boolean).length;
+  }
 
   /*
    * ============================================================

@@ -71,10 +71,55 @@
 
   @if (!loading() && !error()) {
     <main class="eda-content">
+      <section class="display-preferences" aria-labelledby="display-preferences-title">
+        <div class="display-preferences-heading">
+          <div class="display-preferences-copy">
+            <span class="section-kicker">Customize your dashboard</span>
+            <h2 id="display-preferences-title">Choose what to display</h2>
+            <p>Turn each analysis on or off. Your selection updates the dashboard and its section navigation.</p>
+          </div>
+          <div class="display-preferences-actions">
+            <span class="visible-count">{{ visibleSectionCount }} of 4 visible</span>
+            <button type="button" class="show-all-button" (click)="showAllSections()" [disabled]="visibleSectionCount === 4">
+              <i class="bi bi-grid"></i> Show all
+            </button>
+          </div>
+        </div>
+        <div class="display-options">
+          @for (option of sectionOptions; track option.key) {
+            <label class="display-option" [class.enabled]="isSectionVisible(option.key)">
+              <span class="display-option-icon"><i [class]="option.icon"></i></span>
+              <span class="display-option-copy">
+                <strong>{{ option.title }}</strong>
+                <small>{{ option.description }}</small>
+              </span>
+              <input
+                type="checkbox"
+                [checked]="isSectionVisible(option.key)"
+                [attr.aria-label]="'Display ' + option.title"
+                (change)="setSectionVisibility(option.key, $any($event.target).checked)"
+              />
+              <span class="display-switch" aria-hidden="true"></span>
+            </label>
+          }
+        </div>
+      </section>
+
+      @if (visibleSectionCount === 0) {
+        <section class="no-sections-state" role="status">
+          <span class="no-sections-icon"><i class="bi bi-layout-three-columns"></i></span>
+          <h2>No analyses selected</h2>
+          <p>Choose at least one analysis above, or restore all four sections.</p>
+          <button type="button" class="show-all-button primary" (click)="showAllSections()">
+            <i class="bi bi-arrow-counterclockwise"></i> Restore all analyses
+          </button>
+        </section>
+      }
       <!-- ======================================================
            EDA 01 — RATINGS BY CATEGORY
            ====================================================== -->
 
+      @if (isSectionVisible('ratings')) {
       <section id="eda-ratings" class="eda-section">
         <div class="section-heading">
           <div class="section-number">01</div>
@@ -155,11 +200,14 @@
           </div>
         }
       </section>
+      }
+
 
       <!-- ======================================================
            EDA 02 — FREE VS PAID
            ====================================================== -->
 
+      @if (isSectionVisible('freePaid')) {
       <section id="eda-free-paid" class="eda-section">
         <div class="section-heading">
           <div class="section-number">02</div>
@@ -324,11 +372,14 @@
           </div>
         }
       </section>
+      }
+
 
       <!-- ======================================================
            EDA 03 — INSTALL DISTRIBUTION
            ====================================================== -->
 
+      @if (isSectionVisible('installs')) {
       <section id="eda-installs" class="eda-section">
         <div class="section-heading">
           <div class="section-number">03</div>
@@ -489,11 +540,14 @@
           </article>
         }
       </section>
+      }
+
 
       <!-- ======================================================
            EDA 04 — REVIEW COUNTS
            ====================================================== -->
 
+      @if (isSectionVisible('reviews')) {
       <section id="eda-reviews" class="eda-section">
         <div class="section-heading">
           <div class="section-number">04</div>
@@ -654,6 +708,8 @@
           </article>
         }
       </section>
+      }
+
 
       <!-- ======================================================
            FOOTER
