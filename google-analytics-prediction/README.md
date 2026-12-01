@@ -3,46 +3,68 @@
 Independent FastAPI service for Google Play app rating regression and install-bucket classification.
 
 ## Responsibilities
-- Reads training records from the existing PostgreSQL google_play_apps table.
-- Creates the configured PostgreSQL database when it does not exist (the configured PostgreSQL account must have CREATEDB permission).
-- Creates predict_rating, predict_installs and prediction_model_registry tables automatically.
-- Saves prediction ownership using the authenticated Keycloak subject, so users only see their own prediction history.
-- Stores model evaluation reports in Elasticsearch index prediction_model_evaluations.
-- Publishes prediction-events and evaluation-events to Kafka for the separate prediction-events dashboard service.
-- Persists model pipelines as versioned joblib artifacts.
 
-## Run locally (PowerShell)
-    cd google-analytics-prediction
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
-    Copy-Item .env.example .env
-    # Update .env with the credentials and host ports from the root compose .env.
-    uvicorn app.main:app --reload --host 0.0.0.0 --port 8010
+- Reads training records from the existing PostgreSQL `google_play_apps` table.
+- Creates the configured PostgreSQL database if it does not exist; the configured PostgreSQL account must have CREATEDB permission.
+- Creates prediction and model-registry tables.
+- Associates prediction history with the authenticated Keycloak subject.
+- Stores model evaluation reports in Elasticsearch.
+- Publishes prediction and evaluation events to Kafka.
+- Persists trained model pipelines as joblib artifacts.
 
-Host defaults are PostgreSQL 5540 and Elasticsearch 9290. Kafka uses the external listener (default 9092); do not use the mapped internal listener port from the Docker screenshot unless it is also configured as the external advertised listener.
+## Technology
 
-## Run with Docker Compose
+Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy, PostgreSQL, pandas, NumPy, scikit-learn, joblib, Elasticsearch, Kafka and PyJWT.
+
+## Local setup (PowerShell)
+
+```powershell
+cd google-analytics-prediction
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Edit `.env` for your local PostgreSQL, Elasticsearch, Kafka and Keycloak configuration, then run:
+
+```powershell
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8010
+```
+
+Default host ports are PostgreSQL 5540, Elasticsearch 9290, Kafka external listener 9099 and Keycloak 8280. These are local-host defaults; inside Docker the Compose overlay uses service DNS names and internal ports.
+
+## Docker Compose
+
 From the repository root:
-    docker compose -f docker-compose.yml -f google-analytics-prediction/compose.yml up -d --build prediction
 
-The service joins the existing backend network and persists model artifacts in prediction_artifacts. In Docker it uses postgres:5432, elasticsearch:9200 and kafka:29092.
+```powershell
+docker compose -f docker-compose.yml -f google-analytics-prediction/compose.yml up -d --build prediction
+```
 
-## Main API
-- GET /health
-- GET /api/v1/predictions/metadata
-- POST /api/v1/predictions/rating
-- POST /api/v1/predictions/installs
-- GET /api/v1/predictions/mine?task=all|regression|classification
-- GET /api/v1/predictions/{prediction_id}
-- GET /api/v1/models (ADMIN)
-- POST /api/v1/training/{task} (ADMIN)
-- POST /api/v1/models/{model_id}/activate (ADMIN)
-- GET /api/v1/evaluations/{task} (ADMIN)
+The container listens on port 8010 and persists model artifacts in the `prediction_artifacts` volume.
 
-All prediction endpoints require a valid Keycloak bearer token. Training, model listing, activation and evaluation endpoints require ADMIN. New models are not activated automatically.
+## API
+
+- `GET /health`
+- `GET /api/v1/predictions/metadata`
+- `POST /api/v1/predictions/rating`
+- `POST /api/v1/predictions/installs`
+- `GET /api/v1/predictions/mine?task=all|regression|classification`
+- `GET /api/v1/predictions/{prediction_id}`
+- `GET /api/v1/models` (ADMIN)
+- `POST /api/v1/training/{task}` (ADMIN)
+- `POST /api/v1/models/{model_id}/activate` (ADMIN)
+- `GET /api/v1/evaluations/{task}` (ADMIN)
+
+All prediction endpoints require a Keycloak bearer token. Training, model listing, activation and evaluation require ADMIN. Models are not activated automatically after training.
 
 ## Storage
-- PostgreSQL is the source of truth for prediction records and model registry.
-- Elasticsearch prediction_model_evaluations stores training metrics, model IDs and dataset/train/test row counts.
-- The Kafka event service builds a separate searchable event index for the admin dashboard.
+
+PostgreSQL is the source of truth for prediction records and the model registry. Elasticsearch index `prediction_model_evaluations` stores evaluation results. Kafka topics default to `prediction-events` and `evaluation-events`.
+
+## Tests
+
+```powershell
+python -m pytest -q
+```

@@ -1,44 +1,80 @@
-# Keycloak identity and session management
+# Identity Management Service
 
-Spring Boot 3.5 / Java 21 service that mirrors Keycloak users and login sessions into PostgreSQL and routes profile changes back through the supported Keycloak APIs.
+Spring Boot service that mirrors selected Keycloak user and login-session information into its own PostgreSQL tables and routes profile changes through Keycloak's supported APIs.
 
 ## Important database boundary
 
-This service **does not read or write Keycloak's internal tables**. Those tables are Keycloak implementation details and direct writes can corrupt the realm. It creates its own `identity_users` and `identity_sessions` tables in the configured PostgreSQL database. Keycloak remains the identity source of truth; all changes are sent through Keycloak's supported APIs, then reflected in the mirror.
+This service does not access Keycloak's internal database tables. It owns the `identity_users` and `identity_sessions` tables in the configured PostgreSQL database. Keycloak remains the identity source of truth; changes are sent through Keycloak APIs and reflected in the local mirror.
 
-## Synchronization
+## Responsibilities
 
-- A scheduled reconciliation runs every 60 seconds (configurable).
-- User attributes and enabled/email-verification state are mirrored from Keycloak.
-- Active sessions are fetched per user and upserted with IP, start time, last access, and client metadata.
-- A mirrored ACTIVE session missing from the next Keycloak session snapshot is changed to CLOSED with `closed_at`.
-- Profile updates are sent to Keycloak first, then update the local mirror. Changing the email address marks it unverified and triggers Keycloak's verification email.
-- Password changes use Keycloak's supported `execute-actions-email` flow with the `UPDATE_PASSWORD` required action. Keycloak emails a one-time password-update link; passwords are never sent to or stored by this service.
+- Periodically reconciles Keycloak users and sessions.
+- Mirrors user profile, enabled and email-verification state.
+- Tracks active and closed sessions with IP, start time, last access and client metadata.
+- Updates profile data in Keycloak before synchronizing the local mirror.
+- Marks a changed email as unverified and triggers Keycloak verification email.
+- Requests password updates through Keycloak's required-action email flow; passwords are not stored by this service.
+- Exposes user profile/session endpoints and administrator session analytics.
+
+## Technology
+
+Java 21, Spring Boot 3.5.7, Spring MVC, Spring Security OAuth2 Resource Server, Spring Data JPA and PostgreSQL.
 
 ## Keycloak setup
 
-Create a confidential client named `analytics-identity-admin` in the `google-analytics` realm and enable Service Accounts. Grant its service-account user the realm-management roles needed to list users and inspect user sessions (grant `view-users` and `query-users` for synchronization, plus `manage-users` for profile updates and required-action emails). Store its secret in `KEYCLOAK_IDENTITY_CLIENT_SECRET`, never in source control.
+Create a confidential client named `analytics-identity-admin` in realm `google-analytics` and enable Service Accounts. Grant only the realm-management roles required by the deployed operations: `view-users` and `query-users` for synchronization, and `manage-users` for profile updates and required-action emails.
 
-For password changes, configure SMTP for the realm and allow the configured redirect URI on the `google-analytics-frontend` client. The admin service account needs permission to execute required actions. Configure the frontend's realm/client audience so the JWT is accepted by this API.
+Set the client secret as `KEYCLOAK_IDENTITY_CLIENT_SECRET`. Configure realm SMTP for verification/password-update emails and allow the frontend redirect URI on the frontend client. Do not commit the client secret.
 
-## Run
+## Configuration
 
-From the repository root, with the existing `backend` Docker network and PostgreSQL/Keycloak services running:
+The main configuration is `src/main/resources/application.yml`.
+
+| Variable | Default |
+|---|---|
+| `SERVER_PORT` | 8040 |
+| `DB_URL` | jdbc:postgresql://localhost:5540/keycloak |
+| `DB_USERNAME` | postgres |
+| `KEYCLOAK_BASE_URL` | http://localhost:8280 |
+| `KEYCLOAK_REALM` | google-analytics |
+| `KEYCLOAK_ADMIN_CLIENT_ID` | analytics-identity-admin |
+| `KEYCLOAK_ADMIN_CLIENT_SECRET` | required secret |
+| `KEYCLOAK_SYNC_INTERVAL_MS` | 60000 |
+| `CORS_ALLOWED_ORIGINS` | http://localhost:4200 |
+
+## Run locally
+
+```powershell
+cd identity-management-service
+mvn spring-boot:run
+```
+
+PostgreSQL and Keycloak must be reachable. Use environment variables to override local connection details.
+
+## Docker Compose
+
+From the repository root:
 
 ```powershell
 docker compose -f docker-compose.yml -f identity-management-service/compose.yml up -d --build identity-management-service
 ```
 
-API base URL: `http://localhost:8040`.
+HTTP port: 8040.
 
 ## API
 
-- `GET /api/profile` — current user's profile
-- `PUT /api/profile` — update first name, last name, and email in Keycloak and the mirror
-- `PUT /api/profile/password-reset` — send the current user a Keycloak password-update email
-- `GET /api/profile/sessions` — current user's active and closed sessions
-- `GET /api/admin/users` — admin-only synchronized user list
-- `GET /api/admin/sessions/summary` — admin-only session totals and seven-day trend
-- `GET /api/health` — health check
+- `GET /api/profile`
+- `PUT /api/profile`
+- `PUT /api/profile/password-reset`
+- `GET /api/profile/sessions`
+- `GET /api/admin/users` (ADMIN)
+- `GET /api/admin/sessions/summary` (ADMIN)
+- `GET /api/health`
 
-All routes except health require a valid Keycloak bearer token. Admin routes require the `ADMIN` realm/client role.
+Protected endpoints require a Keycloak bearer token. Admin endpoints require the ADMIN role.
+
+## Tests
+
+```powershell
+mvn test
+```
