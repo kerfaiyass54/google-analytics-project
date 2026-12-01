@@ -13,6 +13,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.transaction.annotation.Transactional;
 import com.googleanalytics.analyticsforgoogle.services.NotificationEventPublisher;
 
@@ -33,6 +35,7 @@ public class GooglePlayAppService {
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional
+    @CacheEvict(cacheNames = "googlePlayApps", allEntries = true)
     public GooglePlayAppResponse create(
             GooglePlayAppRequest request,
             String ownerEmail
@@ -62,6 +65,7 @@ public class GooglePlayAppService {
     // =========================================================
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @Cacheable(cacheNames = "googlePlayApps", key = "'details:' + #id + ':' + #userEmail + ':' + #admin")
     public GooglePlayAppResponse getDetails(
             Long id,
             String userEmail,
@@ -93,6 +97,7 @@ public class GooglePlayAppService {
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
+    @CacheEvict(cacheNames = "googlePlayApps", allEntries = true)
     public GooglePlayAppResponse update(
             Long id,
             GooglePlayAppRequest request
@@ -117,6 +122,7 @@ public class GooglePlayAppService {
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
+    @CacheEvict(cacheNames = "googlePlayApps", allEntries = true)
     public void delete(Long id) {
         GooglePlayApp entity = findById(id);
         notificationEventPublisher.publishAfterCommit("APP_DELETED", entity.getId(), entity.getApp());
