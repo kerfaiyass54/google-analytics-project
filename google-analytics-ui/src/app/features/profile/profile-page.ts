@@ -55,17 +55,24 @@ export class ProfilePage implements OnInit {
   }
 
   saveProfile(): void {
+    const emailChanged = this.profile()?.email?.trim().toLowerCase() !== this.details.email.trim().toLowerCase();
     this.saving.set(true); this.error.set(''); this.success.set('');
     this.identity.updateProfile(this.details).subscribe({
       next: profile => {
         this.profile.set(profile); this.profileDialogOpen.set(false); this.saving.set(false);
-        this.success.set('Your profile details were updated in Keycloak.');
+        this.success.set(emailChanged
+          ? 'Your profile was updated. Keycloak sent a verification link to the new email address. Verify it before requesting a password reset.'
+          : 'Your profile details were updated in Keycloak.');
       },
       error: err => { this.saving.set(false); this.error.set(err?.error?.detail ?? 'Profile update failed. Please verify your details and try again.'); },
     });
   }
 
   requestPasswordReset(): void {
+    if (!this.profile()?.emailVerified) {
+      this.error.set('Verify your account email address before requesting a password reset.');
+      return;
+    }
     this.saving.set(true); this.error.set(''); this.success.set('');
     this.identity.requestPasswordReset().subscribe({
       next: () => {
