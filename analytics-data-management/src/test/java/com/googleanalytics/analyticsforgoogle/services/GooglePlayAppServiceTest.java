@@ -64,7 +64,7 @@ class GooglePlayAppServiceTest {
 
     @Test
     void createRejectsDuplicateApplicationNamesIgnoringCase() {
-        when(repository.existsByAppIgnoreCase("calendar")).thenReturn(true);
+        when(repository.existsByAppIgnoreCase("Calendar")).thenReturn(true);
 
         assertThrows(DuplicateResourceException.class,
             () -> service.create(request(" Calendar "), "owner@example.com"));

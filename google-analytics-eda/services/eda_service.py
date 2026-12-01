@@ -7,6 +7,7 @@ from analysis.install_distribution import InstallDistributionAnalysis
 from analysis.ratings_by_category import RatingsByCategoryAnalysis
 from analysis.review_counts import ReviewCountsAnalysis
 from schema.eda import CompleteEdaAnalysis
+from cache.redis_cache import get_or_compute
 
 
 class EdaAnalysisService:
@@ -75,7 +76,7 @@ class EdaAnalysisService:
 
     def run_ratings_by_category(self) -> dict:
 
-        return self._ratings_analysis.run()
+        return get_or_compute("ratings-by-category", self._ratings_analysis.run)
 
     # ============================================================
     # FREE VS PAID
@@ -83,7 +84,7 @@ class EdaAnalysisService:
 
     def run_free_vs_paid(self) -> dict:
 
-        return self._free_paid_analysis.run()
+        return get_or_compute("free-vs-paid", self._free_paid_analysis.run)
 
     # ============================================================
     # INSTALL DISTRIBUTION
@@ -91,7 +92,7 @@ class EdaAnalysisService:
 
     def run_install_distribution(self) -> dict:
 
-        return self._install_analysis.run()
+        return get_or_compute("install-distribution", self._install_analysis.run)
 
     # ============================================================
     # REVIEW COUNTS
@@ -99,7 +100,7 @@ class EdaAnalysisService:
 
     def run_review_counts(self) -> dict:
 
-        return self._review_analysis.run()
+        return get_or_compute("review-counts", self._review_analysis.run)
 
     # ============================================================
     # CURRENT TIMESTAMP
