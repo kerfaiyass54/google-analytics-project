@@ -1,10 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   PredictionService,
   AppFeatures,
-  PredictionRecord,
 } from '../../core/services/prediction.service';
 
 @Component({
@@ -14,17 +13,13 @@ import {
   templateUrl: './prediction-page.html',
   styleUrl: './prediction-page.css',
 })
-export class PredictionPage implements OnInit {
+export class PredictionPage {
   private readonly api = inject(PredictionService);
   readonly step = signal(0);
   readonly task = signal<'rating' | 'installs'>('rating');
   readonly loading = signal(false);
-  readonly historyLoading = signal(false);
   readonly error = signal('');
-  readonly historyError = signal('');
   readonly result = signal<PredictionRecord | null>(null);
-  readonly history = signal<PredictionRecord[]>([]);
-  readonly selected = signal<PredictionRecord | null>(null);
   readonly form: AppFeatures = {
     app: '',
     category: 'GAME',
@@ -71,23 +66,6 @@ export class PredictionPage implements OnInit {
     'WEATHER',
   ];
 
-  ngOnInit(): void {
-    this.loadHistory();
-  }
-  loadHistory(): void {
-    this.historyLoading.set(true);
-    this.historyError.set('');
-    this.api.mine().subscribe({
-      next: (rows) => {
-        this.history.set(rows ?? []);
-        this.historyLoading.set(false);
-      },
-      error: (e) => {
-        this.historyError.set(e?.error?.detail || 'Could not load your prediction history.');
-        this.historyLoading.set(false);
-      },
-    });
-  }
   next() {
     if (this.step() < 2) this.step.update((v) => v + 1);
   }
@@ -105,7 +83,6 @@ export class PredictionPage implements OnInit {
       next: (r) => {
         this.result.set(r);
         this.loading.set(false);
-        this.loadHistory();
       },
       error: (e) => {
         this.error.set(
@@ -118,12 +95,6 @@ export class PredictionPage implements OnInit {
   newPrediction() {
     this.result.set(null);
     this.step.set(0);
-  }
-  showDetails(item: PredictionRecord) {
-    this.selected.set(item);
-  }
-  closeDetails() {
-    this.selected.set(null);
   }
   get canContinue() {
     if (this.step() === 0) return !!this.form.app.trim() && !!this.form.category;
