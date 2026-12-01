@@ -1,11 +1,14 @@
-:host {
+ :host {
   display: block;
-}
-
-.app-navbar {
   position: sticky;
   top: 0;
   z-index: 1030;
+}
+
+.app-navbar {
+  position: relative;
+  z-index: auto;
+  width: 100%;
 
   min-height: 76px;
 
@@ -627,3 +630,15 @@
 .notification-view-all:hover{background:rgba(129,140,248,.1)}
 @media(max-width:991.98px){.notification-menu{margin-left:auto;margin-right:12px}.notification-popover{right:-52px;top:calc(100% + 10px)}}
 @media(max-width:575.98px){.notification-menu{margin-right:8px}.notification-popover{right:-50px}}
+
+/* Clear active state and keep the navigation visible while the page scrolls. */
+.navigation-link.active .navigation-icon { color: #a5b4fc; }
+.navigation-link.active .navigation-label { color: #ffffff; }
+.navigation-link.active { background: linear-gradient(135deg, rgba(79,70,229,.28), rgba(124,58,237,.2)); }
+.app-navbar { isolation: isolate; }
+
+/* Active navigation state */
+.navigation-link.active .navigation-icon { color: #a5b4fc; }
+.navigation-link.active .navigation-label { color: #ffffff; }
+.navigation-link.active { background: linear-gradient(135deg, rgba(79,70,229,.28), rgba(124,58,237,.2)); }
+.app-navbar { isolation: isolate; }

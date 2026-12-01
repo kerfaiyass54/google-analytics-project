@@ -267,15 +267,13 @@
 }
 
 .free-dot {
-  background: #6366f1;
-
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  background: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
 }
 
 .paid-dot {
-  background: #cbd5e1;
-
-  box-shadow: 0 0 0 3px rgba(203, 213, 225, 0.22);
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
 }
 
 .legend-name {

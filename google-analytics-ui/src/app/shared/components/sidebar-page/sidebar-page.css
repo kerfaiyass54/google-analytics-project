@@ -295,3 +295,6 @@
     transform: translateX(-8px);
   }
 }
+
+/* Active section labels remain legible even when the sidebar is collapsed. */
+.sidebar-item.active .sidebar-label{color:#4338ca;font-weight:800}.sidebar-item.active .sidebar-icon{color:#fff;filter:drop-shadow(0 3px 7px rgba(79,70,229,.25))}.sidebar-item.active{box-shadow:inset 0 0 0 1px rgba(99,102,241,.12)}

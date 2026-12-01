@@ -73,6 +73,9 @@ export class ApplicationCategory implements AfterViewInit, OnChanges {
         datasets: [
           {
             label: 'Application',
+            backgroundColor: categories.map((_, index) => ['#2563eb', '#0d9488', '#7c3aed', '#ea580c', '#0891b2', '#db2777', '#65a30d', '#d97706'][index % 8]),
+            borderColor: '#ffffff',
+            borderWidth: 1,
             data: categories.map((category) => category.appCount),
             borderRadius: 8,
             borderSkipped: false,

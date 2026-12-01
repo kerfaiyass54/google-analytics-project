@@ -75,6 +75,9 @@ export class RatingsCategory implements AfterViewInit, OnChanges {
         datasets: [
           {
             label: 'Average Rating',
+            backgroundColor: categories.map((_, index) => ['#f59e0b', '#eab308', '#84cc16', '#14b8a6', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899'][index % 8]),
+            borderColor: '#ffffff',
+            borderWidth: 1,
             data: categories.map((category) => category.averageRating),
             borderRadius: 8,
             borderSkipped: false,
