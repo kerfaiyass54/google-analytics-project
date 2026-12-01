@@ -104,6 +104,7 @@ export const routes: Routes = [
         path: 'notifications',
         loadComponent: () => import('./features/notifications/notifications-page').then((m) => m.NotificationsPage),
       },
+      { path: 'history-sessions', redirectTo: 'profile', pathMatch: 'full' },
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
