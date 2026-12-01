@@ -41,7 +41,9 @@ export class NavBar {
     if (opening) this.notificationService.refresh(8);
   }
 
-  markAllNotificationsRead(): void { this.notificationService.markAllAsRead(); }
+  markAllNotificationsRead(): void {
+    this.notificationService.markAllAsRead();
+  }
 
   openNotification(id: string): void {
     this.notificationService.markAsRead(id);
