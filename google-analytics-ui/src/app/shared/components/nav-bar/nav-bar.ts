@@ -31,7 +31,10 @@ export class NavBar {
         { label: 'Evaluations', icon: 'bi-clipboard-data-fill', route: '/admin/evaluations' },
       );
     } else {
-      items.push({ label: 'Predictions', icon: 'bi-stars', route: '/predictions' });
+      items.push(
+        { label: 'Predictions', icon: 'bi-stars', route: '/predictions' },
+        { label: 'History', icon: 'bi-clock-history', route: '/prediction-history' },
+      );
     }
     return items;
   }

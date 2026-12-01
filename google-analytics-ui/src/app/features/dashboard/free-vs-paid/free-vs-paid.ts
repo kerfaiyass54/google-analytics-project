@@ -41,8 +41,8 @@ export class FreeVsPaid {
     const freeAngle = this.freeAngle();
 
     return `conic-gradient(
-      #6366f1 0deg ${freeAngle}deg,
-      #e2e8f0 ${freeAngle}deg 360deg
+      #0d9488 0deg ${freeAngle}deg,
+      #f59e0b ${freeAngle}deg 360deg
     )`;
   });
 }

@@ -335,13 +335,14 @@ export class ManageEda {
     return eda ? eda[this.selectedAnalysis()] : null;
   }
 
-  getAnalysisDataEntries(): Array<{ key: string; value: string }> {
+  getAnalysisDataEntries(): Array<{ key: string; value: string; icon: string }> {
     const data = this.getSelectedAnalysisData();
     if (!data || typeof data !== 'object') return [];
 
     return Object.entries(data as Record<string, unknown>).map(([key, value]) => ({
       key: this.formatKey(key),
       value: this.formatValue(value),
+      icon: this.getMetricIcon(key),
     }));
   }
 
@@ -376,7 +377,22 @@ export class ManageEda {
     return item.key;
   }
 
-  trackEntry(_index: number, item: { key: string; value: string }): string {
+  private getMetricIcon(key: string): string {
+    const normalized = key.toLowerCase();
+    if (normalized.includes('rating')) return 'bi bi-star-fill';
+    if (normalized.includes('percentage') || normalized.includes('paid') || normalized.includes('free')) return 'bi bi-pie-chart-fill';
+    if (normalized.includes('install')) return 'bi bi-download';
+    if (normalized.includes('review') || normalized.includes('correlation')) return 'bi bi-chat-square-text-fill';
+    if (normalized.includes('category')) return 'bi bi-grid-fill';
+    if (normalized.includes('price')) return 'bi bi-currency-euro';
+    if (normalized.includes('date') || normalized.includes('time')) return 'bi bi-calendar3';
+    if (normalized.includes('application') || normalized.includes('app_count')) return 'bi bi-phone-fill';
+    if (normalized.includes('total')) return 'bi bi-calculator-fill';
+    if (normalized.includes('average') || normalized.includes('median') || normalized.includes('minimum') || normalized.includes('maximum')) return 'bi bi-graph-up';
+    return 'bi bi-bar-chart-fill';
+  }
+
+  trackEntry(_index: number, item: { key: string; value: string; icon: string }): string {
     return item.key;
   }
 }

@@ -150,11 +150,11 @@
               @for (column of columns(); track column.key) {
                 <td>
                   @if (column.type === 'badge') {
-                    <span class="status-badge">
-                      <span class="badge-dot"></span>
-
-                      {{ getCellValue(row, column) }}
-                    </span>
+                    <span class="status-badge"><span class="badge-dot"></span>{{ getCellValue(row, column) }}</span>
+                  } @else if (column.type === 'category') {
+                    <span class="category-pill"><i class="bi bi-grid-fill"></i>{{ getCellValue(row, column) }}</span>
+                  } @else if (column.type === 'rating') {
+                    <span class="rating-value" [class.rating-empty]="getCellValue(row, column) === null || getCellValue(row, column) === undefined"><i class="bi bi-star-fill"></i>{{ getCellValue(row, column) ?? 'Not rated' }}<small>/ 5</small></span>
                   } @else {
                     <span class="cell-value">
                       {{ getCellValue(row, column) }}

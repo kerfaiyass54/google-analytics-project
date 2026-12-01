@@ -1940,3 +1940,11 @@
     align-items: flex-start;
   }
 }
+
+
+/* Metric cards: icon-first visual scanning for historical EDA details. */
+.analysis-data .data-card{display:flex;align-items:center;gap:13px;min-height:104px;padding:17px;background:linear-gradient(145deg,#fff,#f8faff);border-color:#e5eaf4}
+.analysis-data .data-card:hover{transform:translateY(-3px);border-color:#c7d2fe;box-shadow:0 14px 28px rgba(49,46,129,.09)}
+.data-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #e0e7ff;border-radius:13px;background:linear-gradient(145deg,#eef2ff,#f5f3ff);color:#5145cd;font-size:16px}
+.data-card-copy{display:flex;flex-direction:column;gap:7px;min-width:0}.data-label{color:#7b879b;font-size:10px;font-weight:750;letter-spacing:.045em;text-transform:uppercase;line-height:1.35}.data-value{color:#1e293b;font-size:clamp(15px,1.4vw,19px);font-weight:850;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.analysis-data .data-card{min-height:88px;padding:13px}.data-icon{flex-basis:36px;width:36px;height:36px;border-radius:11px;font-size:14px}}

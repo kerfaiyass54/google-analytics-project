@@ -12,7 +12,7 @@ import {
 export interface PaginatedTableColumn {
   key: string;
   label: string;
-  type?: 'text' | 'number' | 'date' | 'badge';
+  type?: 'text' | 'number' | 'date' | 'badge' | 'category' | 'rating';
 }
 
 export interface PaginatedTableRequest {

@@ -51,12 +51,12 @@ export class ListApplications implements OnInit {
     {
       key: 'category',
       label: 'Category',
-      type: 'text',
+      type: 'category',
     },
     {
       key: 'rating',
       label: 'Rating',
-      type: 'number',
+      type: 'rating',
     },
     {
       key: 'reviews',
