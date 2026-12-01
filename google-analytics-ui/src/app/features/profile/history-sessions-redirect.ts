@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { Router, ViewportScroller } from '@angular/router';
+import { ViewportScroller } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-history-sessions-redirect',
