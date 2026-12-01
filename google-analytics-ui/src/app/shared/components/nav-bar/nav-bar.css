@@ -635,3 +635,9 @@
 .navigation-link.active .navigation-label { color: #ffffff; }
 .navigation-link.active { background: linear-gradient(135deg, rgba(79,70,229,.28), rgba(124,58,237,.2)); }
 .app-navbar { isolation: isolate; }
+
+/* Active navigation state */
+.navigation-link.active .navigation-icon { color: #a5b4fc; }
+.navigation-link.active .navigation-label { color: #ffffff; }
+.navigation-link.active { background: linear-gradient(135deg, rgba(79,70,229,.28), rgba(124,58,237,.2)); }
+.app-navbar { isolation: isolate; }
