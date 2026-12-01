@@ -7,7 +7,7 @@ This repository contains independently deployed applications. Run each applicati
 | Application | Framework | Test location | Command |
 |---|---|---|---|
 | Analytics Data Management | JUnit 5, Mockito | `analytics-data-management/src/test/java` | `./mvnw test` (Windows: `mvnw.cmd test`) |
-| Identity Management | JUnit 5, Mockito, Spring Test | `identity-management-service/src/test/java` | `./mvnw test` (Windows: `mvnw.cmd test`) |
+| Identity Management | JUnit 5, Mockito, Spring Test | `identity-management-service/src/test/java` | `mvn test` |
 | EDA | pytest | `google-analytics-eda/tests` | `python -m pytest -q` |
 | Prediction | pytest | `google-analytics-prediction/tests` | `python -m pytest -q` |
 | Prediction Events | pytest | `google-analytics-prediction-events/tests` | `python -m pytest -q` |
