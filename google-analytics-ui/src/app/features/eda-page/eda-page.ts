@@ -223,7 +223,7 @@ export class EdaPage implements OnInit {
   get sidebarItems(): SidebarItem[] {
     return this.allSidebarItems
       .filter((item) => this.isSectionVisible(item.section))
-      .map(({ section: _section, ...item }) => item);
+      .map((item) => ({ id: item.id, name: item.name, icon: item.icon }));
   }
 
   isSectionVisible(section: EdaSectionKey): boolean {
