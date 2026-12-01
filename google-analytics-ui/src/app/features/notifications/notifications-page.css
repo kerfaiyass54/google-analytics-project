@@ -20,3 +20,14 @@
 @keyframes notification-card-enter { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 700px) { .notifications-page { margin-top: 25px; } .notification-title-row time { white-space: normal; } }
 @media (prefers-reduced-motion: reduce) { .notifications-page, .notification-card { animation: none !important; } .notification-card, .notification-icon, .mark-all-button, .refresh-button, .read-button, .filter-tabs button { transition: none !important; } }
+
+/* Page and card entrance motion, hover feedback and accessibility. */
+.notifications-page{animation:notifications-enter .45s cubic-bezier(.2,.7,.2,1) both}
+.notification-card{animation:notification-card-enter .42s both;transform-origin:50% 100%}
+.notification-card:nth-child(2){animation-delay:45ms}.notification-card:nth-child(3){animation-delay:90ms}.notification-card:nth-child(4){animation-delay:135ms}.notification-card:nth-child(5){animation-delay:180ms}.notification-card:nth-child(n+6){animation-delay:210ms}
+.notification-card:hover{box-shadow:0 14px 30px rgba(0,0,0,.16)}.notification-icon{transition:transform .22s ease,background .22s ease}.notification-card:hover .notification-icon{transform:translateY(-2px) rotate(-4deg);background:#354a76}
+.mark-all-button,.refresh-button,.read-button,.filter-tabs button{transition:transform .18s ease,border-color .18s ease,background .18s ease}.mark-all-button:not(:disabled):hover,.refresh-button:hover,.read-button:hover{transform:translateY(-2px);border-color:#6879a0}
+.filter-tabs button:focus-visible,.mark-all-button:focus-visible,.refresh-button:focus-visible,.read-button:focus-visible{outline:2px solid #a5b4fc;outline-offset:3px}.notification-content p{line-height:1.55}.notification-title-row time{white-space:nowrap}
+@keyframes notifications-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes notification-card-enter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.notifications-page{margin-top:25px}.notification-title-row time{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.notifications-page,.notification-card{animation:none!important}.notification-card,.notification-icon,.mark-all-button,.refresh-button,.read-button,.filter-tabs button{transition:none!important}}
