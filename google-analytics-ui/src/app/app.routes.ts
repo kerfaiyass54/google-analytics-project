@@ -26,6 +26,11 @@ export const routes: Routes = [
           import('./features/predictions/prediction-page').then((m) => m.PredictionPage),
       },
       {
+        path: 'prediction-history',
+        canActivate: [userGuard],
+        loadComponent: () => import('./features/predictions/prediction-history-page').then((m) => m.PredictionHistoryPage),
+      },
+      {
         path: 'admin/predictions',
         canActivate: [adminGuard],
         loadComponent: () =>
