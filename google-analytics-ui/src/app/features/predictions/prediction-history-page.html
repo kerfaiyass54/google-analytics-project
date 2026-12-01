@@ -1,0 +1,69 @@
+<main class="prediction-history">
+  <header class="history-hero">
+    <div>
+      <span class="eyebrow">PERSONAL ACTIVITY · MODEL OUTPUTS</span>
+      <h1>Prediction history</h1>
+      <p>Review the predictions you have generated, compare their results and inspect submitted attributes.</p>
+    </div>
+    <div class="hero-icon"><i class="bi bi-clock-history"></i></div>
+  </header>
+
+  <section class="history-toolbar">
+    <div class="filter-group" aria-label="Filter prediction history">
+      <button type="button" [class.active]="filter() === 'all'" (click)="filter.set('all')">All <span>{{ records().length }}</span></button>
+      <button type="button" [class.active]="filter() === 'regression'" (click)="filter.set('regression')"><i class="bi bi-star"></i> Ratings</button>
+      <button type="button" [class.active]="filter() === 'classification'" (click)="filter.set('classification')"><i class="bi bi-people"></i> Install ranges</button>
+    </div>
+    <button class="refresh-button" type="button" (click)="load()" [disabled]="loading()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+  </section>
+
+  @if (error()) { <div class="history-error" role="alert"><i class="bi bi-exclamation-circle"></i>{{ error() }}</div> }
+  @if (loading()) {
+    <div class="history-empty"><span class="spinner-border spinner-border-sm"></span><p>Loading your predictions…</p></div>
+  } @else if (visibleRecords.length) {
+    <section class="history-list" aria-label="Your predictions">
+      @for (item of visibleRecords; track item.id ?? item.prediction_id ?? $index) {
+        <article class="history-card">
+          <div class="record-icon" [class.classification]="item.task === 'classification'">
+            <i class="bi" [class.bi-star-fill]="item.task === 'regression'" [class.bi-people-fill]="item.task === 'classification'"></i>
+          </div>
+          <div class="record-main">
+            <div class="record-title"><h2>{{ item.app_name }}</h2><span class="task-chip" [class.classification]="item.task === 'classification'">{{ item.task === 'regression' ? 'Rating · Regression' : 'Installs · Classification' }}</span></div>
+            <p><i class="bi bi-calendar3"></i>{{ item.created_at | date:'medium' }} <span class="separator">·</span> Model {{ item.model_id }}</p>
+          </div>
+          <div class="record-result"><small>Prediction</small><strong>{{ item.prediction }}</strong></div>
+          <button class="details-button" type="button" (click)="showDetails(item)">View details <i class="bi bi-arrow-up-right"></i></button>
+        </article>
+      }
+    </section>
+  } @else {
+    <div class="history-empty">
+      <span class="empty-icon"><i class="bi bi-clock-history"></i></span>
+      <h2>{{ filter() === 'all' ? 'No predictions yet' : 'No matching predictions' }}</h2>
+      <p>{{ filter() === 'all' ? 'Your completed predictions will appear here.' : 'Try another prediction type filter.' }}</p>
+    </div>
+  }
+
+  @if (selected(); as item) {
+    <div class="modal-backdrop" (click)="closeDetails()">
+      <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" (click)="$event.stopPropagation()">
+        <button class="close-button" type="button" aria-label="Close details" (click)="closeDetails()"><i class="bi bi-x-lg"></i></button>
+        <span class="eyebrow">PREDICTION DETAILS</span>
+        <h2 id="detailTitle">{{ item.app_name }}</h2>
+        <div class="detail-result">{{ item.prediction }}</div>
+        <div class="detail-grid">
+          <div><small>Task</small><strong>{{ item.task }}</strong></div>
+          <div><small>Model ID</small><code>{{ item.model_id }}</code></div>
+          <div><small>Created</small><strong>{{ item.created_at | date:'full' }}</strong></div>
+          <div><small>Prediction ID</small><code>{{ item.id ?? item.prediction_id ?? '—' }}</code></div>
+        </div>
+        <h3>Submitted attributes</h3>
+        <div class="attributes">
+          @for (entry of (item.input_data ?? {} | keyvalue); track entry.key) {
+            <div><small>{{ entry.key.replaceAll('_', ' ') }}</small><strong>{{ entry.value }}</strong></div>
+          } @empty { <p>No input attributes were stored for this prediction.</p> }
+        </div>
+      </section>
+    </div>
+  }
+</main>
