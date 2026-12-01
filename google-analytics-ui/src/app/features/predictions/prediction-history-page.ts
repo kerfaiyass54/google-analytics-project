@@ -36,6 +36,10 @@ export class PredictionHistoryPage implements OnInit {
     return this.filter() === 'all' ? rows : rows.filter(row => row.task === this.filter());
   }
 
+  inputAttributes(record: PredictionRecord): Array<{ key: string; value: unknown }> {
+    return Object.entries(record.input_data ?? {}).map(([key, value]) => ({ key, value }));
+  }
+
   showDetails(record: PredictionRecord): void { this.selected.set(record); }
   closeDetails(): void { this.selected.set(null); }
 }
