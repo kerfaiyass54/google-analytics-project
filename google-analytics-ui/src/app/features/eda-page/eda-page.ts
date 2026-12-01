@@ -199,6 +199,13 @@ export class EdaPage implements OnInit {
    * ============================================================
    */
 
+  readonly sectionOptions: Array<{ key: EdaSectionKey; title: string; description: string; icon: string }> = [
+    { key: 'ratings', title: 'Ratings by Category', description: 'Rating averages and category comparisons', icon: 'bi bi-star-fill' },
+    { key: 'freePaid', title: 'Free vs Paid', description: 'Monetization and pricing comparisons', icon: 'bi bi-pie-chart-fill' },
+    { key: 'installs', title: 'Install Distribution', description: 'Install ranges and popular applications', icon: 'bi bi-download' },
+    { key: 'reviews', title: 'Review Counts', description: 'Review volume and engagement metrics', icon: 'bi bi-chat-square-text-fill' },
+  ];
+
   readonly sectionVisibility = signal<Record<EdaSectionKey, boolean>>({
     ratings: true,
     freePaid: true,
