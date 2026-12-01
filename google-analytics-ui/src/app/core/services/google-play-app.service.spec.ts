@@ -25,7 +25,7 @@ describe('GooglePlayAppService', () => {
     const request = http.expectOne('http://localhost:8880/api/google-play-apps');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(payload);
-    request.flush({ app: 'Calendar' });
+    request.flush({ app: 'Calendar' } as never);
   });
 
   it('requests application details by id', () => {
@@ -33,7 +33,7 @@ describe('GooglePlayAppService', () => {
 
     const request = http.expectOne('http://localhost:8880/api/google-play-apps/12');
     expect(request.request.method).toBe('GET');
-    request.flush({ id: 12 });
+    request.flush({ id: 12 } as never);
   });
 
   it('requests a sorted application page with the supplied pagination', () => {
@@ -46,14 +46,14 @@ describe('GooglePlayAppService', () => {
       && req.params.get('sort') === 'app,asc'
     );
     expect(request.request.method).toBe('GET');
-    request.flush({ totalElements: 1, content: [] });
+    request.flush({ totalElements: 1, content: [] } as never);
   });
 
   it('updates and deletes an application using its id', () => {
     service.update(7, { app: 'Updated' } as never).subscribe();
     const update = http.expectOne('http://localhost:8880/api/google-play-apps/7');
     expect(update.request.method).toBe('PUT');
-    update.flush({});
+    update.flush({} as never);
 
     service.delete(7).subscribe();
     const remove = http.expectOne('http://localhost:8880/api/google-play-apps/7');
