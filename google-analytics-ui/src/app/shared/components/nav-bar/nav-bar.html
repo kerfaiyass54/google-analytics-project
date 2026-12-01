@@ -142,23 +142,21 @@
               <hr class="dropdown-divider" />
             </li>
 
-            <!-- Settings -->
-            <li>
-              <a class="dropdown-item" routerLink="/settings">
-                <i class="bi bi-person-gear"></i>
-
-                <span> Account settings </span>
-              </a>
-            </li>
-
             <!-- Profile -->
             <li>
               <a class="dropdown-item" routerLink="/profile">
-                <i class="bi bi-person"></i>
-
-                <span> My profile </span>
+                <i class="bi bi-person-vcard"></i>
+                <span> Profile details </span>
               </a>
             </li>
+            @if (authService.isAdmin()) {
+              <li>
+                <a class="dropdown-item" routerLink="/admin/sessions">
+                  <i class="bi bi-graph-up-arrow"></i>
+                  <span> Session analytics </span>
+                </a>
+              </li>
+            }
 
             <li>
               <hr class="dropdown-divider" />

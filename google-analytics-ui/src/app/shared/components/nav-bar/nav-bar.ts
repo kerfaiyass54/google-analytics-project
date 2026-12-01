@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { AppNotification, NotificationService } from '../../../core/services/notification.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-nav-bar',
@@ -17,7 +18,6 @@ export class NavBar {
   readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   readonly notificationsOpen = signal(false);
-
   get navigationItems() {
     const items = [
       { label: 'Home', icon: 'bi-grid-1x2-fill', route: '/dashboard' },
@@ -35,7 +35,6 @@ export class NavBar {
     }
     return items;
   }
-
   toggleNotifications(): void {
     const opening = !this.notificationsOpen();
     this.notificationsOpen.set(opening);
