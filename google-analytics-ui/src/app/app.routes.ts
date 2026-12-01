@@ -31,11 +31,6 @@ export const routes: Routes = [
         loadComponent: () => import('./features/predictions/prediction-history-page').then((m) => m.PredictionHistoryPage),
       },
       {
-        path: 'prediction-history',
-        canActivate: [userGuard],
-        loadComponent: () => import('./features/predictions/prediction-history-page').then((m) => m.PredictionHistoryPage),
-      },
-      {
         path: 'admin/predictions',
         canActivate: [adminGuard],
         loadComponent: () =>
@@ -104,7 +99,7 @@ export const routes: Routes = [
         path: 'notifications',
         loadComponent: () => import('./features/notifications/notifications-page').then((m) => m.NotificationsPage),
       },
-      { path: 'history-sessions', redirectTo: 'profile', pathMatch: 'full' },
+      { path: 'history-sessions', loadComponent: () => import('./features/profile/history-sessions-redirect').then((m) => m.HistorySessionsRedirect) },
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
