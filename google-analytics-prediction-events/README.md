@@ -1,29 +1,50 @@
 # Google Analytics Prediction Events
 
-A dedicated FastAPI read service for admin prediction dashboards. It reads persisted predictions from PostgreSQL, training evaluations from Elasticsearch, and consumes Kafka events to maintain a searchable event feed.
+FastAPI read service for the administrator prediction dashboard. It reads prediction records from PostgreSQL, evaluation documents from Elasticsearch, and consumes Kafka events into a searchable dashboard event index.
 
 ## Responsibilities
 
-- **Database repository:** read prediction history and model counts from PostgreSQL. PostgreSQL remains the source of truth for `predict_rating`, `predict_installs`, and `prediction_model_registry`.
-- **Evaluation repository:** read the canonical training evaluation documents from Elasticsearch index `prediction_model_evaluations`.
-- **Kafka consumer:** consume `prediction-events` and `evaluation-events`, then index idempotent event documents in `prediction_dashboard_events`.
-- **Dashboard service:** aggregate source data and expose a unified admin read API.
-- **Security:** validate Keycloak bearer tokens and require the configured ADMIN role.
+- Reads prediction history and model counts from PostgreSQL.
+- Reads training evaluations from Elasticsearch index `prediction_model_evaluations`.
+- Consumes Kafka topics `prediction-events` and `evaluation-events`.
+- Indexes dashboard events in `prediction_dashboard_events`.
+- Aggregates the sources into admin dashboard endpoints.
+- Validates Keycloak bearer tokens and requires the ADMIN role for dashboard APIs.
 
-Each module has one responsibility. Classes are kept in individual files under `app/database`, `app/repositories`, `app/services`, and `app/config`.
+## Technology
 
-## Event flow
+Python, FastAPI, Uvicorn, Elasticsearch client, kafka-python, psycopg2 and PyJWT.
 
-1. Prediction API commits a prediction to PostgreSQL, then publishes a prediction event.
-2. Prediction API stores its training evaluation and model registry record, then publishes an evaluation event.
-3. This service consumes both Kafka topics and indexes the event using its prediction/evaluation ID as the Elasticsearch document ID.
-4. Dashboard endpoints read persisted source records and the event feed. Replayed Kafka messages overwrite the same event document instead of creating duplicates.
+## Local setup (PowerShell)
 
-Kafka delivery is at-least-once; offsets are committed only after Elasticsearch indexing succeeds.
+```powershell
+cd google-analytics-prediction-events
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:KAFKA_BOOTSTRAP_SERVERS = "localhost:9099"
+$env:ELASTICSEARCH_URL = "http://localhost:9290"
+$env:POSTGRES_HOST = "localhost"
+$env:POSTGRES_PORT = "5540"
+$env:KEYCLOAK_ISSUER = "http://localhost:8280/realms/google-analytics"
+uvicorn app.main:app --reload --port 8020
+```
+
+Set PostgreSQL credentials and any non-default topic/index names through environment variables. The service defaults to database `analyticsforgoogle`, event index `prediction_dashboard_events` and evaluation index `prediction_model_evaluations`.
+
+## Docker Compose
+
+From the repository root:
+
+```powershell
+docker compose -f docker-compose.yml -f google-analytics-prediction-events/compose.yml up -d --build prediction-events
+```
+
+Container port: 8020. The overlay connects to PostgreSQL, Kafka and Elasticsearch on the shared `backend` network.
 
 ## API
 
-All dashboard endpoints require an ADMIN bearer token.
+All dashboard data routes require an ADMIN bearer token:
 
 - `GET /health`
 - `GET /api/dashboard/summary`
@@ -31,33 +52,14 @@ All dashboard endpoints require an ADMIN bearer token.
 - `GET /api/dashboard/predictions?task=all&limit=50`
 - `GET /api/dashboard/evaluations?task=all&limit=50`
 
-Task values: `all`, `regression`, `classification`.
+Task values are `all`, `regression` and `classification`.
 
-## Run with Docker Compose
+## Event flow
 
-From the repository root:
+The prediction API writes canonical prediction/evaluation records and publishes events. This service consumes events and indexes them for the dashboard. Kafka delivery is at-least-once; event document IDs are used to make indexing idempotent.
 
-```bash
-docker compose -f docker-compose.yml -f google-analytics-prediction-events/compose.yml up -d --build prediction-events
-```
-
-Service URL: `http://localhost:8020`. API documentation: `http://localhost:8020/docs`.
-
-The service connects to the existing PostgreSQL, Kafka and Elasticsearch containers. It does not create or modify prediction/evaluation records.
-
-## Run locally
+## Tests
 
 ```powershell
-cd google-analytics-prediction-events
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-$env:KAFKA_BOOTSTRAP_SERVERS="localhost:9092"
-$env:ELASTICSEARCH_URL="http://localhost:9290"
-$env:POSTGRES_HOST="localhost"
-$env:POSTGRES_PORT="5540"
-$env:KEYCLOAK_ISSUER="http://localhost:8280/realms/google-analytics"
-uvicorn app.main:app --reload --port 8020
+python -m pytest -q
 ```
-
-Use the external Kafka listener configured in the root Compose file.
