@@ -79,6 +79,10 @@ public class GooglePlayAppService {
     // =========================================================
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @Cacheable(
+            cacheNames = "googlePlayApps",
+            key = "'page:' + #pageable.toString() + ':' + #userEmail + ':' + #admin"
+    )
     public Page<GooglePlayAppResponse> findAll(
             Pageable pageable,
             String userEmail,
