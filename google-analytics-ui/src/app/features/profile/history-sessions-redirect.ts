@@ -1,5 +1,4 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { ViewportScroller } from '@angular/common';
 import { Router } from '@angular/router';
 
 @Component({
@@ -9,11 +8,11 @@ import { Router } from '@angular/router';
 })
 export class HistorySessionsRedirect implements OnInit {
   private readonly router = inject(Router);
-  private readonly viewportScroller = inject(ViewportScroller);
 
   ngOnInit(): void {
-    void this.router.navigate(['/profile'], { replaceUrl: true }).then(navigated => {
-      if (navigated) this.viewportScroller.scrollToAnchor('session-history');
+    void this.router.navigate(['/profile'], {
+      fragment: 'session-history',
+      replaceUrl: true,
     });
   }
 }
