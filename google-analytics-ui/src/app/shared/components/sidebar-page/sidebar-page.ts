@@ -1,5 +1,5 @@
 import {
-  AfterViewInit,
+  AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -21,7 +21,7 @@ export interface SidebarItem {
   styleUrl: './sidebar-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SidebarPage implements AfterViewInit {
+export class SidebarPage implements AfterViewChecked {
   /**
    * Sections that exist on the current page.
    *
@@ -39,6 +39,7 @@ export class SidebarPage implements AfterViewInit {
   readonly activeId = signal<string>('');
 
   private observer?: IntersectionObserver;
+  private sectionsObserved = false;
 
   constructor(private readonly destroyRef: DestroyRef) {
     this.destroyRef.onDestroy(() => {
@@ -46,8 +47,10 @@ export class SidebarPage implements AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
-    this.observeSections();
+  ngAfterViewChecked(): void {
+    // Some pages render their sections after an asynchronous data request.
+    // Retry until those targets exist, then attach the observer only once.
+    if (!this.sectionsObserved) this.observeSections();
   }
 
   /**
@@ -81,6 +84,7 @@ export class SidebarPage implements AfterViewInit {
       return;
     }
 
+    this.sectionsObserved = true;
     this.observer = new IntersectionObserver(
       (entries) => {
         const visibleEntries = entries
