@@ -59,7 +59,7 @@
         </div>
         <h3>Submitted attributes</h3>
         <div class="attributes">
-          @for (entry of (item.input_data ?? {} | keyvalue); track entry.key) {
+          @for (entry of ((item.input_data ?? {}) | keyvalue); track entry.key) {
             <div><small>{{ entry.key.replaceAll('_', ' ') }}</small><strong>{{ entry.value }}</strong></div>
           } @empty { <p>No input attributes were stored for this prediction.</p> }
         </div>
