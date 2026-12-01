@@ -21,8 +21,8 @@ public class SessionService {
 
     public SessionSummaryResponse summary() {
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        List<SessionSummaryResponse.DailySessionCount> daily = IntStream.rangeClosed(6, 0).mapToObj(offset -> {
-            LocalDate day = today.minusDays(offset);
+        List<SessionSummaryResponse.DailySessionCount> daily = IntStream.rangeClosed(0, 6).mapToObj(offset -> {
+            LocalDate day = today.minusDays(6 - offset);
             var start = day.atStartOfDay(ZoneOffset.UTC).toInstant();
             var end = day.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
             long started = sessions.countByStatusAndStartedAtGreaterThanEqualAndStartedAtLessThan("ACTIVE", start, end)
