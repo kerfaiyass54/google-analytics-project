@@ -83,13 +83,17 @@ export class SidebarPage implements AfterViewInit {
 
     this.observer = new IntersectionObserver(
       (entries) => {
-        const visibleEntries = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        const visibleEntries = entries.filter((entry) => entry.isIntersecting);
+        if (!visibleEntries.length) return;
 
-        if (visibleEntries.length > 0) {
-          this.activeId.set(visibleEntries[0].target.id);
-        }
+        // Pick the last section whose top edge has crossed the reading line.
+        const readingLine = window.innerHeight * 0.38;
+        const currentSection = elements
+          .map((element) => ({ element, top: element.getBoundingClientRect().top }))
+          .filter(({ top }) => top <= readingLine)
+          .sort((a, b) => b.top - a.top)[0]?.element;
+
+        this.activeId.set(currentSection?.id ?? visibleEntries[0].target.id);
       },
       {
         root: null,
