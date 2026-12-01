@@ -2,6 +2,21 @@
 
 Node.js + KafkaJS + PostgreSQL service. It creates a separate PostgreSQL database named `notifications_db` automatically (using the configured PostgreSQL admin credentials), then creates the `notifications` table and indexes.
 
+## Project structure
+
+```text
+src/
+  app/              Application composition and lifecycle
+  auth/             Keycloak authentication middleware
+  config/           Environment configuration
+  controllers/      HTTP request handlers
+  infrastructure/   PostgreSQL and Kafka adapters
+  middleware/       Shared Express error handling
+  repositories/     Notification database operations
+  services/         Notification business rules
+  server.js         Process entry point
+```
+
 ## Run
 
 From the repository root:
@@ -30,7 +45,7 @@ Publish JSON messages with `eventId`, `eventType`, `occurredAt`, `entityType`, `
 
 Supported types: `APP_CREATED`, `APP_UPDATED`, `APP_DELETED`, `EDA_CREATED`, `MODEL_PUBLISHED`, `MODEL_DELETED`.
 
-Topics default to `application-events,eda-events,evaluation-events,model-events`. Events are role-targeted by the consumer mapping in `src/consumer.js`.
+Topics default to `application-events,eda-events,evaluation-events,model-events`. Event mappings are implemented by `src/services/NotificationService.js`.
 
 ## UI behavior
 
