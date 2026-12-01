@@ -16,6 +16,8 @@ import { ChartDataset } from '../../shared/models/chart.model';
  * ============================================================
  */
 
+type EdaSectionKey = 'ratings' | 'freePaid' | 'installs' | 'reviews';
+
 interface RatingCategory {
   category: string;
   app_count: number;
@@ -197,28 +199,41 @@ export class EdaPage implements OnInit {
    * ============================================================
    */
 
-  readonly sidebarItems: SidebarItem[] = [
-    {
-      id: 'eda-ratings',
-      name: 'Ratings',
-      icon: 'bi bi-star',
-    },
-    {
-      id: 'eda-free-paid',
-      name: 'Free vs Paid',
-      icon: 'bi bi-pie-chart',
-    },
-    {
-      id: 'eda-installs',
-      name: 'Installations',
-      icon: 'bi bi-download',
-    },
-    {
-      id: 'eda-reviews',
-      name: 'Reviews',
-      icon: 'bi bi-chat-left-text',
-    },
+  readonly sectionVisibility = signal<Record<EdaSectionKey, boolean>>({
+    ratings: true,
+    freePaid: true,
+    installs: true,
+    reviews: true,
+  });
+
+  private readonly allSidebarItems: Array<SidebarItem & { section: EdaSectionKey }> = [
+    { id: 'eda-ratings', name: 'Ratings', icon: 'bi bi-star', section: 'ratings' },
+    { id: 'eda-free-paid', name: 'Free vs Paid', icon: 'bi bi-pie-chart', section: 'freePaid' },
+    { id: 'eda-installs', name: 'Installations', icon: 'bi bi-download', section: 'installs' },
+    { id: 'eda-reviews', name: 'Reviews', icon: 'bi bi-chat-left-text', section: 'reviews' },
   ];
+
+  get sidebarItems(): SidebarItem[] {
+    return this.allSidebarItems
+      .filter((item) => this.isSectionVisible(item.section))
+      .map(({ section: _section, ...item }) => item);
+  }
+
+  isSectionVisible(section: EdaSectionKey): boolean {
+    return this.sectionVisibility()[section];
+  }
+
+  setSectionVisibility(section: EdaSectionKey, visible: boolean): void {
+    this.sectionVisibility.update((current) => ({ ...current, [section]: visible }));
+  }
+
+  showAllSections(): void {
+    this.sectionVisibility.set({ ratings: true, freePaid: true, installs: true, reviews: true });
+  }
+
+  get visibleSectionCount(): number {
+    return Object.values(this.sectionVisibility()).filter(Boolean).length;
+  }
 
   /*
    * ============================================================
