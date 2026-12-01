@@ -37,40 +37,45 @@ class ApplicationEventConsumer:
             self._thread.join(timeout=8)
 
     def _consume(self) -> None:
-        consumer = None
-        try:
-            consumer = KafkaConsumer(
-                "application-events",
-                bootstrap_servers=os.getenv(
-                    "KAFKA_BOOTSTRAP_SERVERS", "localhost:9099"
-                ).split(","),
-                group_id=os.getenv(
-                    "EDA_CACHE_CONSUMER_GROUP", "google-analytics-eda-cache"
-                ),
-                auto_offset_reset="latest",
-                enable_auto_commit=True,
-                value_deserializer=lambda value: json.loads(value.decode("utf-8")),
-                consumer_timeout_ms=1000,
-            )
-            logger.info("Listening for application lifecycle events.")
-            while not self._stop.is_set():
-                for message in consumer:
-                    if self._stop.is_set():
-                        break
-                    event = message.value
-                    event_type = str(event.get("eventType", "")).upper()
-                    if event_type in {"APP_CREATED", "APP_UPDATED", "APP_DELETED"}:
-                        logger.info(
-                            "Received %s for application %s; refreshing EDA cache.",
-                            event_type,
-                            event.get("entityId"),
-                        )
-                        invalidate_eda_cache()
-                        # Recalculate the aggregate analyses immediately and warm Redis.
-                        from services.eda_service import EdaAnalysisService
-                        EdaAnalysisService().run()
-        except (KafkaError, OSError, ValueError):
-            logger.exception("Application event consumer stopped unexpectedly.")
-        finally:
-            if consumer is not None:
-                consumer.close()
+        while not self._stop.is_set():
+            consumer = None
+            try:
+                consumer = KafkaConsumer(
+                    "application-events",
+                    bootstrap_servers=os.getenv(
+                        "KAFKA_BOOTSTRAP_SERVERS", "localhost:9099"
+                    ).split(","),
+                    group_id=os.getenv(
+                        "EDA_CACHE_CONSUMER_GROUP", "google-analytics-eda-cache"
+                    ),
+                    auto_offset_reset="latest",
+                    enable_auto_commit=True,
+                    value_deserializer=lambda value: json.loads(value.decode("utf-8")),
+                    consumer_timeout_ms=1000,
+                )
+                logger.info("Listening for application lifecycle events.")
+                while not self._stop.is_set():
+                    for message in consumer:
+                        if self._stop.is_set():
+                            break
+                        event = message.value
+                        event_type = str(event.get("eventType", "")).upper()
+                        if event_type in {"APP_CREATED", "APP_UPDATED", "APP_DELETED"}:
+                            logger.info(
+                                "Received %s for application %s; refreshing EDA cache.",
+                                event_type,
+                                event.get("entityId"),
+                            )
+                            invalidate_eda_cache()
+                            # Recalculate aggregate analyses immediately and warm Redis.
+                            from services.eda_service import EdaAnalysisService
+                            EdaAnalysisService().run()
+            except (KafkaError, OSError, ValueError):
+                if not self._stop.is_set():
+                    logger.exception(
+                        "Application event consumer failed; retrying in five seconds."
+                    )
+                    self._stop.wait(5)
+            finally:
+                if consumer is not None:
+                    consumer.close()
