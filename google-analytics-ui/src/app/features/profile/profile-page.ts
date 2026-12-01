@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, ViewportScroller } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IdentityService, UserProfile, UserSession } from '../../core/services/identity.service';
@@ -14,6 +15,9 @@ import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.dir
 })
 export class ProfilePage implements OnInit {
   private readonly identity = inject(IdentityService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly viewportScroller = inject(ViewportScroller);
+  private scrollToSessionHistoryAfterLoad = false;
   readonly profile = signal<UserProfile | null>(null);
   readonly sessions = signal<UserSession[]>([]);
   readonly loading = signal(true);
@@ -24,7 +28,17 @@ export class ProfilePage implements OnInit {
   readonly passwordDialogOpen = signal(false);
   readonly details = { firstName: '', lastName: '', email: '' };
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.route.fragment.subscribe(fragment => {
+      if (fragment !== 'session-history') return;
+      if (this.profile()) {
+        requestAnimationFrame(() => this.viewportScroller.scrollToAnchor('session-history'));
+      } else {
+        this.scrollToSessionHistoryAfterLoad = true;
+      }
+    });
+    this.load();
+  }
 
   load(): void {
     this.loading.set(true);
@@ -36,6 +50,10 @@ export class ProfilePage implements OnInit {
         this.details.lastName = profile.lastName ?? '';
         this.details.email = profile.email ?? '';
         this.loading.set(false);
+        if (this.scrollToSessionHistoryAfterLoad) {
+          this.scrollToSessionHistoryAfterLoad = false;
+          requestAnimationFrame(() => this.viewportScroller.scrollToAnchor('session-history'));
+        }
       },
       error: () => { this.error.set('Could not load your profile. Check that the identity service is running.'); this.loading.set(false); },
     });
